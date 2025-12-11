@@ -6,7 +6,6 @@ build_application(
     Application.cpp
     game_world.cpp
     main_scene.cpp
-    sound.cpp
     editor_panels.cpp
 
     PACKAGES
@@ -15,6 +14,7 @@ build_application(
     Jolt
     miniaudio
     atlas
+    audio-cpp
 
     LINK_PACKAGES
     spdlog::spdlog
@@ -22,6 +22,7 @@ build_application(
     Jolt::Jolt
     miniaudio::miniaudio
     atlas::atlas
+    audio-cpp::audio-cpp
 )
 
 generate_compile_commands()

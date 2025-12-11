@@ -1,4 +1,6 @@
 #pragma once
+#include <audio-cpp/engine.hpp>
+#include <audio-cpp/sound.hpp>
 #include <core/core.hpp>
 #include <core/scene/scene.hpp>
 #include <core/scene/scene_object.hpp>
@@ -9,7 +11,6 @@
 #include <core/event/event_bus.hpp>
 #include <core/event/types.hpp>
 #include "editor_panels.hpp"
-#include "sound.hpp"
 
 /**
  * @name main_scene
@@ -45,6 +46,8 @@ public:
     void collision_enter(atlas::event::collision_enter& p_event);
 
     void collision_persisted(atlas::event::collision_persisted& p_event);
+
+    void collision_removed(atlas::event::collision_exit& p_event);
 
 
 private:
@@ -90,10 +93,14 @@ private:
 
     editor_panel m_panels;
     // sound_test m_play_sound;
-    ma_engine m_audio_engine;
+    // ma_engine m_audio_engine;
     // std::thread m_audio_thread;
     // std::mutex m_audio_mutex;
     // std::atomic<bool> m_is_audio_playing=false;
+    std::unique_ptr<audio::engine> m_audio_engine;       // TODO: engine must initialize context on its own
+    audio::engine_config m_audio_engine_config;
+    audio::source_index m_sphere_sound;
+    audio::context m_context;
 
     bool m_blink_text=false;
     glm::vec3 m_offset_from_camera;

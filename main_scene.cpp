@@ -7,10 +7,14 @@
 #include <any>
 #include <thread>
 #include <chrono>
+#include <audio-cpp/listener.hpp>
+#include <audio-cpp/sound.hpp>
+#include <audio-cpp/source.hpp>
 
 main_scene::main_scene(const std::string& p_tag, atlas::event::event_bus& p_bus)
   : atlas::scene_scope(p_tag, p_bus) {
 
+    
     m_camera = create_object("camera");
 
     // Editor camera creation
@@ -40,6 +44,10 @@ main_scene::main_scene(const std::string& p_tag, atlas::event::event_bus& p_bus)
       .field_of_view = 45.f,
     });
     m_runtime_camera->add<atlas::tag::serialize>();
+    // add listener to game camera
+    m_runtime_camera->add<audio::listener>();
+
+    m_camera->add<audio::listener>();
 
 
     // creating cube
@@ -96,6 +104,16 @@ main_scene::main_scene(const std::string& p_tag, atlas::event::event_bus& p_bus)
     m_sphere->set<atlas::physics_body>({
         .body_movement_type = atlas::dynamic
     });
+
+    // add sound source to sphere
+    m_sphere->add<audio::source>();
+    m_sphere_sound = m_sphere->get_mut<audio::source>()->add(audio::sound({
+        .filename = "Resources/rolling_ball_on_wood.mp3",
+        .consider_position = true,
+        .gain = 5.f
+    }));
+
+    // TODO: consider whether to make this sound "persistent"
 
     glm::vec3 sphere_scale(1.f);
     m_sphere->set<atlas::sphere_collider>({
@@ -186,7 +204,7 @@ void edit_transform(atlas::transform* p_transform) {
 
 void main_scene::collision_enter(atlas::event::collision_enter& p_event) {
     // console_log_warn("Collision Enter happened!!! Executed from main_scene::collision_enter"); 
-    // console_log_info("main_scene::collision_enter happened!");
+    console_log_info("main_scene::collision_enter happened!");
 
     // flecs::world registry = *this;
     // flecs::entity e1 = registry.entity(p_event.entity1);
@@ -194,71 +212,105 @@ void main_scene::collision_enter(atlas::event::collision_enter& p_event) {
 
     // console_log_info("e1 = {}", e1.name().c_str());
     // console_log_info("e2 = {}", e2.name().c_str());
-}
 
-void main_scene::collision_persisted(atlas::event::collision_persisted& p_event) {
     flecs::world registry = *this;
-    
-    // Something TODO -- Is having ways to distinguish and only give you specific entities you want collision_persisted to give you
-    // Rather then having to do these state-checks
     flecs::entity e1 = registry.entity(p_event.entity1);
     flecs::entity e2 = registry.entity(p_event.entity2);
 
-    if(e1.name() == "Sphere" || e2.name() == "Sphere") {
-        // This will only ever play the audio whenever the ball has made contact with the platform
-        
-        std::string sound_file = "Resources/ball-in-hole-99750.mp3";
+    const std::string sound_file = "Resources/ball-in-hole-99750.mp3";
 
-        console_log_warn("m_is_audio_playing.load() = {}", m_is_audio_playing.load());
-        if(!m_is_audio_playing.load()) {
-            std::lock_guard<std::mutex> lock(m_audio_mutex);
-            m_is_audio_playing = true;
-            m_stop_audio_thread = false;
-
-            console_log_info("Starting audio thread!!");
-
-            // We create a separate thread that runs in the background
-            m_audio_thread = std::thread([this, sound_file](){
-
-                ma_result result;
-                ma_sound sound;
-
-                result = ma_sound_init_from_file(&m_audio_engine, sound_file.c_str(), 0, nullptr, nullptr, &sound);
-                if (result != MA_SUCCESS) {
-                    return;
-                }
-
-                result = ma_sound_start(&sound);
-                if (result != MA_SUCCESS) {
-                    ma_sound_uninit(&sound);
-                    return;
-                }
-
-                while (ma_sound_is_playing(&sound) and !m_stop_audio_thread.load()) {
-                    std::this_thread::sleep_for(std::chrono::milliseconds(10));
-                }
-
-                ma_sound_uninit(&sound);
-            });
-
-            // we detach this audio thread from the game-thread (main) to play in the background
-            m_audio_thread.detach();
-        }
+    if (e1.name() == "Sphere") {
+        e1.get_mut<audio::source>()->get_sound(m_sphere_sound)->play();
+    } else if (e2.name() == "Sphere") {
+        e2.get_mut<audio::source>()->get_sound(m_sphere_sound)->play();
     }
+}
+
+void main_scene::collision_persisted(atlas::event::collision_persisted& p_event) {
+//    flecs::world registry = *this;
+//
+//    // Something TODO -- Is having ways to distinguish and only give you specific entities you want collision_persisted to give you
+//    // Rather then having to do these state-checks
+//    flecs::entity e1 = registry.entity(p_event.entity1);
+//    flecs::entity e2 = registry.entity(p_event.entity2);
+//
+//    const std::string sound_file = "Resources/ball-in-hole-99750.mp3";
+//
+//    if (e1.name() == "Sphere") {
+//        e1.get<sound::spatialized_source>()->stop(m_sphere_sound);
+//    } else if (e2.name() == "Sphere") {
+//        e2.get<sound::spatialized_source>()->stop(m_sphere_sound);
+//    }
+//}
+
+//    if(e1.name() == "Sphere" || e2.name() == "Sphere") {
+//        // This will only ever play the audio whenever the ball has made contact with the platform
+//
+//        std::string sound_file = "Resources/ball-in-hole-99750.mp3";
+//
+//        console_log_warn("m_is_audio_playing.load() = {}", m_is_audio_playing.load());
+//        if(!m_is_audio_playing.load()) {
+//            std::lock_guard<std::mutex> lock(m_audio_mutex);
+//            m_is_audio_playing = true;
+//            m_stop_audio_thread = false;
+//
+//            console_log_info("Starting audio thread!!");
+//
+//            // We create a separate thread that runs in the background
+//            m_audio_thread = std::thread([this, sound_file](){
+//
+//                ma_result result;
+//                ma_sound sound;
+//
+//                result = ma_sound_init_from_file(&m_audio_engine, sound_file.c_str(), 0, nullptr, nullptr, &sound);
+//                if (result != MA_SUCCESS) {
+//                    return;
+//                }
+//
+//                result = ma_sound_start(&sound);
+//                if (result != MA_SUCCESS) {
+//                    ma_sound_uninit(&sound);
+//                    return;
+//                }
+//
+//                while (ma_sound_is_playing(&sound) and !m_stop_audio_thread.load()) {
+//                    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+//                }
+//
+//                ma_sound_uninit(&sound);
+//            });
+//
+//            // we detach this audio thread from the game-thread (main) to play in the background
+//            m_audio_thread.detach();
+//        }
+//    }
+//}
 }
 
 void main_scene::collision_removed(atlas::event::collision_exit& p_event) {
     console_log_info("collision_exit called!!!");
+
+    flecs::world registry = *this;
+    flecs::entity e1 = registry.entity(p_event.entity1);
+    flecs::entity e2 = registry.entity(p_event.entity2);
+
+    const std::string sound_file = "Resources/ball-in-hole-99750.mp3";
+
+    if (e1.name() == "Sphere") {
+        e1.get_mut<audio::source>()->get_sound(m_sphere_sound)->stop();
+    } else if (e2.name() == "Sphere") {
+        e2.get_mut<audio::source>()->get_sound(m_sphere_sound)->stop();
+    }
 }
 
 void main_scene::start_game() {
     // we just initialize the audio engine -- I am just doing this for funsies and experiementation
-    ma_result res = ma_engine_init(nullptr, &m_audio_engine);
+    //ma_result res = ma_engine_init(nullptr, &m_audio_engine);
 
-    if(res != MA_SUCCESS) {
-        console_log_error("Could not initialize ma_engine!!!");
-    }
-    
+    //if(res != MA_SUCCESS) {
+    //    console_log_error("Could not initialize ma_engine!!!");
+    //}
+    console_log_info("start_game: start");
     m_deserializer_test = atlas::serializer();
     if(!m_deserializer_test.load("LevelScene", *this)) {
         console_log_error("Cannot load LevelScene!!!");
@@ -267,35 +319,56 @@ void main_scene::start_game() {
     m_cube_initial_transform = *m_cube->get<atlas::transform>();
     m_panels = editor_panel(*this, *event_handle());
 
+    console_log_info("start_game: building physics engine");
     atlas::physics::jolt_settings settings = {};
     flecs::world registry = *this;
     m_physics_engine_handler = atlas::physics::physics_engine(settings, registry, *event_handle());
+
+    // create audio engine
+    console_log_info("start_game: building audio engine");
+    audio::device_info default_device = m_context.enumerate_devices().at(0);
+    for (const audio::device_info& info : m_context.enumerate_devices()) {
+        std::printf("found device %s\n", info.name.c_str());
+    }
+
+    m_audio_engine_config.device.info = default_device;
+    m_audio_engine = std::make_unique<audio::engine>(m_audio_engine_config,
+                                   *this,
+                                   &m_context);
+
+    m_audio_engine->set_active_listener(m_camera->get<audio::listener>());
+
+    console_log_info("start_game: done");
 }
 
 void main_scene::runtime_start() {
+    console_log_info("runtime_start: start");
+
     // Make sure we can run the simulation
     // This will get replaced by a play button in the editor panel
     m_physics_is_runtime = true;
 
     m_physics_engine_handler.start();
+    m_audio_engine->init();
 }
 
 void main_scene::runtime_stop() {
     m_physics_is_runtime = false;
-    m_stop_audio_thread = true;
-    m_is_audio_playing = false;
+    //m_stop_audio_thread = true;
+    //m_is_audio_playing = false;
 
     m_physics_engine_handler.stop();
+    m_audio_engine->uninit();
 
 
     // resetting audio
     // when stopping simulation
-    if(m_stop_audio_thread.load()) {
-        if(m_audio_thread.joinable()) {
-            console_log_warn("Joining audio thread!!");
-            m_audio_thread.join();
-        }
-    }
+    //if(m_stop_audio_thread.load()) {
+    //    if(m_audio_thread.joinable()) {
+    //        console_log_warn("Joining audio thread!!");
+    //        m_audio_thread.join();
+    //    }
+    //}
     reset_objects();
 }
 
@@ -354,6 +427,8 @@ main_scene::on_update() {
     }
 
     camera_transform->set_rotation(camera_transform->rotation);
+
+    m_audio_engine->update();
 }
 
 void main_scene::respawn() {
@@ -373,7 +448,7 @@ main_scene::on_physics_update() {
 
     if (atlas::event::is_key_pressed(key_r) and !m_physics_is_runtime) {
         editor_camera->is_active = false;
-        game_camera->is_active = true;
+        //game_camera->is_active = true;
         runtime_start();
     }
 
