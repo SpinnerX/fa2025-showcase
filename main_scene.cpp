@@ -9,147 +9,149 @@
 #include <chrono>
 
 main_scene::main_scene(const std::string& p_tag, atlas::event::event_bus& p_bus)
-  : atlas::scene_scope(p_tag, p_bus) {
+  : atlas::scene(p_tag, p_bus) {
 
-    m_camera = create_object("camera");
+    atlas::game_object camera = entity("camera");
 
     // Editor camera creation
-    m_camera->add<flecs::pair<atlas::tag::editor, atlas::projection_view>>();
-    m_camera->set<atlas::transform>({
+    camera->add<flecs::pair<atlas::tag::editor, atlas::projection_view>>();
+    camera->set<atlas::transform>({
         .position = { 2.46f, 4.90f, -34.92f },
         .rotation = {0.f, 3.08f, 0.f},
         .scale{ 1.f },
     });
-    m_camera->set<atlas::perspective_camera>({
+    camera->set<atlas::perspective_camera>({
       .plane = { 0.1f, 5000.f },
       .is_active = true,
       .field_of_view = 45.f,
     });
-    m_camera->add<atlas::tag::serialize>();
+    camera->add<atlas::tag::serialize>();
 
-    m_runtime_camera = create_object("game camera");
-    m_runtime_camera->add<flecs::pair<atlas::tag::editor, atlas::projection_view>>();
-    m_runtime_camera->set<atlas::transform>({
+    atlas::game_object runtime_camera = entity("game camera");
+    runtime_camera->add<flecs::pair<atlas::tag::editor, atlas::projection_view>>();
+    runtime_camera->set<atlas::transform>({
         .position = { 2.46f, 4.90f, -34.92f },
         .rotation = {0.f, 3.08f, 0.f},
         .scale{ 1.f },
     });
-    m_runtime_camera->set<atlas::perspective_camera>({
+    runtime_camera->set<atlas::perspective_camera>({
       .plane = { 0.1f, 5000.f },
       .is_active = false,
       .field_of_view = 45.f,
     });
-    m_runtime_camera->add<atlas::tag::serialize>();
+    runtime_camera->add<atlas::tag::serialize>();
 
 
     // creating cube
-    m_cube = create_object("Cube");
-    m_cube->add<atlas::tag::serialize>();
-    m_cube->set<atlas::transform>({
+    atlas::game_object cube = entity("Cube");
+    cube->add<atlas::tag::serialize>();
+    cube->set<atlas::transform>({
         .position = {7.20f, 2.70f, -1.70f},
         .rotation = {0.10f, 1.55f, 7.96f},
         .scale{6.f},
     });
-    m_cube->set<atlas::mesh_source>({
+    cube->set<atlas::mesh_source>({
         .color = {0.f, 1.f, 0.f, 1.f}, // R, G, B, A
         .model_path = "assets/models/cube.obj",
         .diffuse = "assets/models/Tiles074_8K-JPG_Color.jpg"
     });
-    m_cube->add<atlas::tag::serialize>();
+    cube->add<atlas::tag::serialize>();
 
-    m_platform = create_object("Platform");
+    m_cube_initial_transform = *cube->get<atlas::transform>();
 
-    m_platform->set<atlas::transform>({
+    atlas::game_object platform = entity("Platform");
+
+    platform->set<atlas::transform>({
         .scale = { 15.f, 0.30f, 10.0f },
     });
 
-    m_platform->add<atlas::tag::serialize>();
+    platform->add<atlas::tag::serialize>();
 
-    m_platform->set<atlas::mesh_source>({
+    platform->set<atlas::mesh_source>({
         .color = {1.f, 1.f, 1.f, 1.f},
         .model_path = "assets/models/cube.obj",
         .diffuse = "assets/models/wood.png"
     });
     
-    m_platform->set<atlas::physics_body>({
+    platform->set<atlas::physics_body>({
       .body_movement_type = atlas::fixed,
     });
-    m_platform->set<atlas::box_collider>({
+    platform->set<atlas::box_collider>({
       .half_extent = { 15.f, 0.30f, 10.0f },
     });
 
-    m_sphere = create_object("Sphere");
-    m_sphere->add<atlas::tag::serialize>();
+    atlas::game_object sphere = entity("Sphere");
+    sphere->add<atlas::tag::serialize>();
 
-    m_sphere->set<atlas::transform>({
+    sphere->set<atlas::transform>({
         .position = {-2.70f, 2.70, -8.30f},
         .rotation = {2.30f, 95.90f, 91.80f},
         .scale = {1.f, 1.f, 1.f},
     });
-    m_sphere->set<atlas::mesh_source>({
+    sphere->set<atlas::mesh_source>({
         .color{1.f},
         .model_path = "assets/models/Ball OBJ.obj",
         .diffuse = "assets/models/clear.png"
     });
 
     // Adding physics body
-    m_sphere->set<atlas::physics_body>({
+    sphere->set<atlas::physics_body>({
         .body_movement_type = atlas::dynamic
     });
 
     glm::vec3 sphere_scale(1.f);
-    m_sphere->set<atlas::sphere_collider>({
+    sphere->set<atlas::sphere_collider>({
         .radius = glm::compMax(sphere_scale) * 2.5f,
     });
-    m_sphere->set<atlas::transform>({
+    sphere->set<atlas::transform>({
         .position = {-2.70f, 2.70, -8.30f},
         .scale{1.f}
     });
 
-    m_border1 = create_object("Border 1");
-    m_border1->set<atlas::transform>({
+    atlas::game_object border1 = entity("Border 1");
+    border1->set<atlas::transform>({
         .scale = { 15.f, 0.30f, 10.0f },
     });
 
-    m_border1->add<atlas::tag::serialize>();
+    border1->add<atlas::tag::serialize>();
 
-    m_border1->set<atlas::mesh_source>({
+    border1->set<atlas::mesh_source>({
         .color = {1.f, 1.f, 1.f, 1.f},
         .model_path = "assets/models/cube.obj",
         .diffuse = "assets/models/wood.png"
     });
     
-    m_border1->set<atlas::physics_body>({
+    border1->set<atlas::physics_body>({
       .body_movement_type = atlas::fixed,
     });
-    m_border1->set<atlas::box_collider>({
+    border1->set<atlas::box_collider>({
       .half_extent = { 15.f, 0.30f, 10.0f },
     });
 
-    m_border1->add<atlas::tag::serialize>();
+    border1->add<atlas::tag::serialize>();
 
-    m_border2 = create_object("Border 2");
+    atlas::game_object border2 = entity("Border 2");
 
-    m_border2->set<atlas::transform>({
+    border2->set<atlas::transform>({
         .scale = { 15.f, 0.30f, 10.0f },
     });
 
-    m_border2->add<atlas::tag::serialize>();
+    border2->add<atlas::tag::serialize>();
 
-    m_border2->set<atlas::mesh_source>({
+    border2->set<atlas::mesh_source>({
         .color = {1.f, 1.f, 1.f, 1.f},
         .model_path = "assets/models/cube.obj",
         .diffuse = "assets/models/wood.png"
     });
     
-    m_border2->set<atlas::physics_body>({
+    border2->set<atlas::physics_body>({
       .body_movement_type = atlas::fixed,
     });
-    m_border2->set<atlas::box_collider>({
+    border2->set<atlas::box_collider>({
       .half_extent = { 15.f, 0.30f, 10.0f },
     });
 
-    m_border2->add<atlas::tag::serialize>();
+    border2->add<atlas::tag::serialize>();
 
     // subscription example
     subscribe<atlas::event::collision_enter>(this, &main_scene::collision_enter);
@@ -259,7 +261,6 @@ void main_scene::start_game() {
         console_log_error("Cannot load LevelScene!!!");
     }
 
-    m_cube_initial_transform = *m_cube->get<atlas::transform>();
     m_panels = editor_panel(*this, *event_handle());
 
     atlas::physics::jolt_settings settings = {};
@@ -305,13 +306,18 @@ void
 main_scene::on_update() {
     float smooth_speed = 0.1f;
     float dt = atlas::application::delta_time();
-    atlas::physics_body* sphere_body = m_sphere->get_mut<atlas::physics_body>();
-    atlas::transform* cube_transform = m_cube->get_mut<atlas::transform>();
-    atlas::transform* sphere_transform = m_sphere->get_mut<atlas::transform>();
-    atlas::transform* editor_camera_transform = m_camera->get_mut<atlas::transform>();
-    atlas::perspective_camera* editor_camera = m_camera->get_mut<atlas::perspective_camera>();
-    atlas::perspective_camera* game_camera = m_runtime_camera->get_mut<atlas::perspective_camera>();
-    atlas::transform* game_camera_transform = m_runtime_camera->get_mut<atlas::transform>();
+    atlas::game_object cube = entity("Cube");
+    atlas::game_object sphere = entity("Sphere");
+    atlas::game_object camera = entity("camera");
+    atlas::game_object runtime_camera = entity("game camera");
+
+    atlas::physics_body* sphere_body = sphere->get_mut<atlas::physics_body>();
+    atlas::transform* cube_transform = cube->get_mut<atlas::transform>();
+    atlas::transform* sphere_transform = sphere->get_mut<atlas::transform>();
+    atlas::transform* editor_camera_transform = camera->get_mut<atlas::transform>();
+    atlas::perspective_camera* editor_camera = camera->get_mut<atlas::perspective_camera>();
+    atlas::perspective_camera* game_camera = runtime_camera->get_mut<atlas::perspective_camera>();
+    atlas::transform* game_camera_transform = runtime_camera->get_mut<atlas::transform>();
 
     float movement_speed = 10.f;
     float rotation_speed = 1.f;
@@ -392,19 +398,24 @@ main_scene::on_update() {
 }
 
 void main_scene::respawn() {
-    m_cube->set<atlas::transform>(m_cube_initial_transform);
+    atlas::game_object cube = entity("Cube");
+    cube->set<atlas::transform>(m_cube_initial_transform);
     m_cube_moving = false;
 }
 
 void
 main_scene::on_physics_update() {
     float dt = atlas::application::delta_time();
-    atlas::physics_body* sphere_body = m_sphere->get_mut<atlas::physics_body>();
-    atlas::transform* cube_transform = m_cube->get_mut<atlas::transform>();
-    atlas::transform* sphere_transform = m_sphere->get_mut<atlas::transform>();
-    atlas::perspective_camera* editor_camera = m_camera->get_mut<atlas::perspective_camera>();
-    atlas::perspective_camera* game_camera = m_runtime_camera->get_mut<atlas::perspective_camera>();
-    atlas::transform* game_camera_transform = m_runtime_camera->get_mut<atlas::transform>();
+    atlas::game_object cube = entity("Cube");
+    atlas::game_object sphere = entity("Sphere");
+    atlas::game_object camera = entity("camera");
+    atlas::game_object runtime_camera = entity("game camera");
+    atlas::physics_body* sphere_body = sphere->get_mut<atlas::physics_body>();
+    atlas::transform* cube_transform = cube->get_mut<atlas::transform>();
+    atlas::transform* sphere_transform = sphere->get_mut<atlas::transform>();
+    atlas::perspective_camera* editor_camera = camera->get_mut<atlas::perspective_camera>();
+    atlas::perspective_camera* game_camera = runtime_camera->get_mut<atlas::perspective_camera>();
+    atlas::transform* game_camera_transform = runtime_camera->get_mut<atlas::transform>();
 
     if (atlas::event::is_key_pressed(key_r) and !m_physics_is_runtime) {
         editor_camera->is_active = false;

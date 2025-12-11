@@ -1,4 +1,5 @@
 #include "editor_panels.hpp"
+#include <core/common.hpp>
 #include <imgui.h>
 #include <core/scene/components.hpp>
 #include <physics/components.hpp>
@@ -18,9 +19,9 @@ void editor_panel::defer_end() {
 void
 ui_component_list(flecs::entity& p_selected_entity) {
     std::string entity_name = p_selected_entity.name().c_str();
-
-    atlas::ui::draw_input_text(entity_name);
-    p_selected_entity.set_name(entity_name.c_str());
+    std::string new_name = entity_name;
+    atlas::ui::draw_input_text(new_name, entity_name);
+    p_selected_entity.set_name(new_name.c_str());
 
     ImGui::SameLine();
     ImGui::PushItemWidth(-1);
@@ -41,6 +42,13 @@ ui_component_list(flecs::entity& p_selected_entity) {
         if (!p_selected_entity.has<atlas::mesh_source>()) {
             if (ImGui::MenuItem("Mesh Source")) {
                 p_selected_entity.add<atlas::mesh_source>();
+                ImGui::CloseCurrentPopup();
+            }
+        }
+
+        if (!p_selected_entity.has<atlas::point_light>()) {
+            if (ImGui::MenuItem("Point Light")) {
+                p_selected_entity.add<atlas::point_light>();
                 ImGui::CloseCurrentPopup();
             }
         }
@@ -99,6 +107,15 @@ void editor_panel::render_properties_panel() {
     auto query_builder = m_registry->query_builder<atlas::transform>().build();
 
     if (ImGui::Begin("Scene Heirarchy")) {
+        if (atlas::ui::begin_popup_context_window(nullptr, 1, false)) {
+            if (ImGui::MenuItem("Create Empty Entity")) {
+                // TODO -- Converting the operation to use strong_ptr to make
+                // these operation more conformed
+                flecs::entity e = m_registry->entity("Untitled");
+                e.add<atlas::transform>();
+            }
+            ImGui::EndPopup();
+        }
 
         query_builder.each([&](flecs::entity p_entity, atlas::transform&) {
             // We set the imgui flags for our scene heirarchy panel
@@ -186,9 +203,27 @@ void editor_panel::render_properties_panel() {
 
             atlas::ui::draw_component<atlas::mesh_source>(
               "Mesh Source", m_selected_entity, [](atlas::mesh_source* p_material) {
-                  atlas::ui::draw_input_text(p_material->model_path);
+                  atlas::ui::draw_input_text(p_material->model_path, p_material->model_path);
                   atlas::ui::draw_vec4("Color", p_material->color);
-              });
+            });
+            atlas::ui::draw_component<atlas::point_light>(
+              "Point Light",
+              m_selected_entity,
+              [](atlas::point_light* p_dir_light) {
+                  ImGui::DragFloat4(
+                    "Color", glm::value_ptr(p_dir_light->color), 0.01);
+                  ImGui::DragFloat(
+                    "Attenuation", &p_dir_light->attenuation, 0.001);
+                  ImGui::DragFloat4(
+                    "Ambient", glm::value_ptr(p_dir_light->ambient), 0.01);
+                  ImGui::DragFloat4(
+                    "Diffuse", glm::value_ptr(p_dir_light->diffuse), 0.01);
+                  ImGui::DragFloat4(
+                    "Specular", glm::value_ptr(p_dir_light->specular), 0.01);
+                  ImGui::DragFloat("Constant", &p_dir_light->constant, 0.01);
+                  ImGui::DragFloat("Linear", &p_dir_light->linear, 0.01);
+                  ImGui::DragFloat("Quadratic", &p_dir_light->quadratic, 0.01);
+            });
 
             atlas::ui::draw_component<atlas::physics_body>(
               "Physics Body",

@@ -11,7 +11,6 @@ class StarterConanRecipe(ConanFile):
     version = "1.0"
     settings = "os", "compiler", "build_type", "arch"
     generators = "CMakeDeps", "CMakeToolchain"
-    export_source = "CMakeLists.txt", "Application.cpp"
 
     # Putting all of your build-related dependencies here
     def build_requirements(self):
@@ -28,7 +27,7 @@ class StarterConanRecipe(ConanFile):
         self.requires("imguidocking/2.0")
         self.requires("joltphysics/5.2.0")
         self.requires("vulkan-headers/1.3.290.0")
-        self.requires("vulkan-cpp/2.0")
+        self.requires("vulkan-cpp/3.0")
         self.requires("glm/1.0.1")
         self.requires("atlas/0.3")
         self.requires("miniaudio/1.0")

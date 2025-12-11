@@ -18,7 +18,7 @@
  * main_scene acts as the first scene created that is associated with the world.
  * 
  */
-class main_scene : public atlas::scene_scope {
+class main_scene : public atlas::scene {
 public:
     main_scene(const std::string& p_tag, atlas::event::event_bus& p_bus);
 
@@ -66,7 +66,7 @@ private:
     // atlas::optional_ref<atlas::scene_object> m_viking_room;
 
     // cube stuff
-    atlas::optional_ref<atlas::scene_object> m_cube;
+    // atlas::optional_ref<atlas::scene_object> m_cube;
     atlas::transform m_cube_initial_transform;
     float m_cube_speed= 8.f;
     bool m_cube_moving = false;
@@ -79,15 +79,15 @@ private:
 
 
 
-    atlas::optional_ref<atlas::scene_object> m_platform;
-    atlas::optional_ref<atlas::scene_object> m_border1;
-    atlas::optional_ref<atlas::scene_object> m_border2;
+    // atlas::optional_ref<atlas::scene_object> m_platform;
+    // atlas::optional_ref<atlas::scene_object> m_border1;
+    // atlas::optional_ref<atlas::scene_object> m_border2;
     
-    atlas::optional_ref<atlas::scene_object> m_sphere;
-    atlas::optional_ref<atlas::scene_object> m_box;
+    // atlas::optional_ref<atlas::scene_object> m_sphere;
+    // atlas::optional_ref<atlas::scene_object> m_box;
 
-    atlas::optional_ref<atlas::scene_object> m_camera;
-    atlas::optional_ref<atlas::scene_object> m_runtime_camera;
+    // atlas::optional_ref<atlas::scene_object> m_camera;
+    // atlas::optional_ref<atlas::scene_object> m_runtime_camera;
     atlas::physics::physics_engine m_physics_engine_handler;
 
     editor_panel m_panels;

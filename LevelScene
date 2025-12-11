@@ -2,10 +2,10 @@ Scene: LevelScene
 Entities:
   - Entity: camera
     Transform:
-      Position: [2.16781712, 33.758831, -151.954544]
+      Position: [-0.359689385, 30.7468987, -119.572617]
       Scale: [1, 1, 1]
-      Rotation: [-0.200000003, 3.07380652, 0]
-      Quaternion: [-0.00338301272, 0.994432747, 0.0997760892, 0.0337172821]
+      Rotation: [-0.200000003, 3.0931797, 0]
+      Quaternion: [-0.00241637928, 0.99471271, 0.0998041779, 0.0240831915]
     PerspectiveCamera:
       Plane: [0.100000001, 5000]
       Active: true
@@ -44,54 +44,6 @@ Entities:
       Body Layer Type: 1
     Box Collider:
       Half Extent: [125, 0.300000012, 125]
-  - Entity: Border 1
-    Transform:
-      Position: [29.8999996, 9, 1]
-      Scale: [1, 8.39999962, 84.1999969]
-      Rotation: [0, 0, 0]
-      Quaternion: [0, 0, 0, 1]
-    Mesh Source:
-      Model Path: assets/models/cube.obj
-      Diffuse: assets/models/wood.png
-      Specular: ""
-    Physics Body:
-      Linear Velocity: [0, 0, 0]
-      Angular Velocity: [0, 0, 0]
-      Force: [0, 0, 0]
-      Impulse: [0, 0, 0]
-      Torque: [0, 0, 0]
-      Mass Factor: 1
-      Center Mass Position: [29.8999996, 9, 1]
-      Friction: 0.800000012
-      Restitution: 0.200000003
-      Body Movement Type: 0
-      Body Layer Type: 1
-    Box Collider:
-      Half Extent: [1, 8.39999962, 84.1999969]
-  - Entity: Border 2
-    Transform:
-      Position: [-30.2000008, 8.80000019, 0]
-      Scale: [1, 8.39999962, 84.1999969]
-      Rotation: [0, 0, 0]
-      Quaternion: [0, 0, 0, 1]
-    Mesh Source:
-      Model Path: assets/models/cube.obj
-      Diffuse: assets/models/wood.png
-      Specular: ""
-    Physics Body:
-      Linear Velocity: [0, 0, 0]
-      Angular Velocity: [0, 0, 0]
-      Force: [0, 0, 0]
-      Impulse: [0, 0, 0]
-      Torque: [0, 0, 0]
-      Mass Factor: 1
-      Center Mass Position: [-30.2000008, 8.80000019, 0]
-      Friction: 0.800000012
-      Restitution: 0.200000003
-      Body Movement Type: 0
-      Body Layer Type: 1
-    Box Collider:
-      Half Extent: [1, 8.39999962, 84.1999969]
   - Entity: Cube
     Transform:
       Position: [-2.13000035, 3.29999948, 24.6499996]
@@ -116,6 +68,66 @@ Entities:
       Body Layer Type: 1
     Box Collider:
       Half Extent: [3, 3, 3]
+  - Entity: Border 1
+    Transform:
+      Position: [29.8999996, 9, 1]
+      Scale: [1, 8.39999962, 84.1999969]
+      Rotation: [0, 0, 0]
+      Quaternion: [0, 0, 0, 1]
+    Mesh Source:
+      Model Path: assets/models/cube.obj
+      Diffuse: assets/models/wood.png
+      Specular: ""
+    Point Light:
+      Color: [1, 1, 1, 7.8499999]
+      Attenuation: 1.66100001
+      Ambient: [1, 1, 1, 1]
+      Diffuse: [1, 1, 1, 1]
+      Specular: [1, 1, 1, 1]
+    Physics Body:
+      Linear Velocity: [0, 0, 0]
+      Angular Velocity: [0, 0, 0]
+      Force: [0, 0, 0]
+      Impulse: [0, 0, 0]
+      Torque: [0, 0, 0]
+      Mass Factor: 1
+      Center Mass Position: [29.8999996, 9, 1]
+      Friction: 0.800000012
+      Restitution: 0.200000003
+      Body Movement Type: 0
+      Body Layer Type: 1
+    Box Collider:
+      Half Extent: [1, 8.39999962, 84.1999969]
+  - Entity: Border 2
+    Transform:
+      Position: [-30.2000008, 8.80000019, 0]
+      Scale: [1, 8.39999962, 84.1999969]
+      Rotation: [0, 0, 0]
+      Quaternion: [0, 0, 0, 1]
+    Mesh Source:
+      Model Path: assets/models/cube.obj
+      Diffuse: assets/models/wood.png
+      Specular: ""
+    Point Light:
+      Color: [1, 1, 1, 17.6399994]
+      Attenuation: 2.19199991
+      Ambient: [1, 1, 1, 1]
+      Diffuse: [1, 1, 1, 1]
+      Specular: [1, 1, 1, 1]
+    Physics Body:
+      Linear Velocity: [0, 0, 0]
+      Angular Velocity: [0, 0, 0]
+      Force: [0, 0, 0]
+      Impulse: [0, 0, 0]
+      Torque: [0, 0, 0]
+      Mass Factor: 1
+      Center Mass Position: [-30.2000008, 8.80000019, 0]
+      Friction: 0.800000012
+      Restitution: 0.200000003
+      Body Movement Type: 0
+      Body Layer Type: 1
+    Box Collider:
+      Half Extent: [1, 8.39999962, 84.1999969]
   - Entity: Sphere
     Transform:
       Position: [0.0777579695, 5.29998827, -27.5399799]
@@ -126,6 +138,12 @@ Entities:
       Model Path: assets/models/Ball OBJ.obj
       Diffuse: assets/models/clear.png
       Specular: ""
+    Point Light:
+      Color: [1, 2.20000005, 4.8499999, 20.8600006]
+      Attenuation: 0.773999989
+      Ambient: [0.879999995, 6.25, 1, 1]
+      Diffuse: [1, 0.119999997, 1, 1]
+      Specular: [1, 1, 1, 1]
     Physics Body:
       Linear Velocity: [0.0688988939, -9.25326367e-06, 0.0332176648]
       Angular Velocity: [-1, 0, 0]

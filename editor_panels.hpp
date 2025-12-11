@@ -1,6 +1,7 @@
 #pragma once
 #include <core/event/event_bus.hpp>
 #include <flecs.h>
+#include <core/core.hpp>
 
 class editor_panel {
 public:
@@ -16,5 +17,6 @@ private:
 private:
     flecs::entity m_selected_entity{flecs::entity::null()};
     flecs::world* m_registry;
+    flecs::entity m_entity;
     atlas::event::event_bus* m_bus=nullptr;
 };
