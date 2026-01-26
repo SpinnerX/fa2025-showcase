@@ -448,7 +448,7 @@ main_scene::on_physics_update() {
 
     if (atlas::event::is_key_pressed(key_r) and !m_physics_is_runtime) {
         editor_camera->is_active = false;
-        //game_camera->is_active = true;
+        game_camera->is_active = false;
         runtime_start();
     }
 

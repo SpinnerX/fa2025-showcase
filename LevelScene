@@ -1,15 +1,5 @@
 Scene: LevelScene
 Entities:
-  - Entity: camera
-    Transform:
-      Position: [2.16781712, 33.758831, -151.954544]
-      Scale: [1, 1, 1]
-      Rotation: [-0.200000003, 3.07380652, 0]
-      Quaternion: [-0.00338301272, 0.994432747, 0.0997760892, 0.0337172821]
-    PerspectiveCamera:
-      Plane: [0.100000001, 5000]
-      Active: true
-      Field of View: 47.0999985
   - Entity: game camera
     Transform:
       Position: [-3.47544098, 10.3000154, -28.8755264]
@@ -20,6 +10,16 @@ Entities:
       Plane: [0.100000001, 5000]
       Active: false
       Field of View: 45
+  - Entity: camera
+    Transform:
+      Position: [24.9435139, 14.0108118, -16.2051582]
+      Scale: [1, 1, 1]
+      Rotation: [-0.200000003, 1.66149402, 0]
+      Quaternion: [-0.0673201084, 0.734746218, 0.0737205222, 0.670955539]
+    PerspectiveCamera:
+      Plane: [0.100000001, 5000]
+      Active: true
+      Field of View: 47.0999985
   - Entity: Platform
     Transform:
       Position: [0, 0, 0]
@@ -119,7 +119,7 @@ Entities:
       Texture Path: assets/models/clear.png
     Physics Body:
       Linear Velocity: [-0.397364259, -23.2499256, 38.3189011]
-      Angular Velocity: [-1, 0, 0]
+      Angular Velocity: [0.000152590219, 0.000152590219, 0]
       Cumulative Force: [24320, 24320, 24320]
       Cumulative Torque: [0, 0, 0]
       Mass Factor: 1
